@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VJ映像集 — Lighting & Visual Design Lab</title>
+<meta name="claude:search" content="照明技師向けのVJ映像集。レーザーライン、ムービングライト、デジタルゴボ、音楽連動、LEDピクセルマッピング、バーチャルライブステージの6カテゴリ24点の動く見本と、After Effectsの技法、公式ドキュメントやチュートリアルへのリンクを集めたギャラリー。">
+<style>
+:root{color-scheme:dark;--bg:#0c0d12;--panel:#15171e;--line:#2a2e37;--ink:#ececf1;--mute:#9aa1ad;--mint:#a9e4cb;--or:#ffb35c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;background:#22252d;border:1px solid #3a3f4a;border-radius:6px;padding:8px 12px;cursor:pointer;min-height:40px}
+button:hover{border-color:var(--mint);color:var(--mint)}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+a{color:var(--mint)}h1,h2,h3{line-height:1.2;margin:0}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:16px 4vw;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header small{color:var(--mute)}
+.hero{position:relative;height:min(52vw,460px);overflow:hidden;border-bottom:1px solid var(--line)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%}
+.hero .cap{position:absolute;left:4vw;bottom:28px;right:4vw;max-width:760px}
+.hero h1{font-size:clamp(30px,5vw,52px);text-shadow:0 2px 20px #000}
+.hero p{margin:10px 0 0;font-size:clamp(15px,1.6vw,18px);text-shadow:0 2px 12px #000}
+nav.cats{display:flex;gap:6px;padding:10px 4vw;border-bottom:1px solid var(--line);background:var(--bg);z-index:5}
+nav.cats a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;border:1px solid #3a3f4a;border-radius:20px;padding:6px 14px}
+nav.cats a:hover{border-color:var(--mint);color:var(--mint)}
+@media(min-width:900px){nav.cats{position:sticky;top:0}}
+main{max-width:1320px;margin:auto;padding:0 4vw 60px}
+.note{color:var(--mute);font-size:14px;margin:18px 0 0}
+</style>
+<header><div><small>LIGHTING &amp; VISUAL DESIGN LAB / 資料</small><div style="font-weight:700;font-size:20px">VJ映像集</div></div><a href="index.html">← 教材に戻る</a></header>
+<div class="hero"><canvas id="heroCv" width="1280" height="720" aria-hidden="true"></canvas>
+  <div class="cap"><h1>照明技師のためのVJ映像集</h1><p>レーザー、ムービングライト、ゴボ、音楽連動、LED、ステージ。照明の現場でよく見る6種類の映像表現を、AEの技法とリンクつきで集めました。</p></div></div>
+<nav class="cats scroll" id="cats" aria-label="カテゴリ"></nav>
+<main>
+<p class="note">ここに並ぶ映像は、すべてこの教材のためにプログラムで描いたオリジナルの見本です（他の作品の転載ではありません）。絵をクリックすると大きく表示され、AEでの作り方が見られます。</p>
+<style>
+.cat{padding:34px 0 10px;border-bottom:1px solid var(--line);scroll-margin-top:60px}
+.cat .no{font-size:15px;font-weight:700}
+.cat h2{font-size:clamp(24px,3vw,34px);margin:2px 0 10px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.tags span{font-size:13px;border-radius:4px;padding:2px 8px;background:#1f2330;color:#cfd6ff}
+.cat .head{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px}
+.cat .use{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:12px 14px;font-size:15px}
+.cat .use b{display:block;font-size:13px;color:var(--mute);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin:18px 0}
+.card{display:block;text-align:left;padding:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card canvas{width:100%;aspect-ratio:16/9;display:block;background:#000}
+.card .t{padding:10px 12px 12px}.card b{display:block;font-size:15px}.card .jp{font-size:14px;color:var(--mute)}
+.links{list-style:none;padding:0;margin:0 0 20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}
+.links a{display:flex;gap:10px;align-items:baseline;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;color:var(--ink);font-size:14px;height:100%}
+.links a:hover{border-color:var(--mint)}
+.links em{font-style:normal;font-size:12px;border-radius:3px;padding:1px 6px;flex:none;background:#203a30;color:var(--mint)}
+.links em.y{background:#3a2020;color:#ffb0b0}.links em.s{background:#2e2440;color:#d8c2ff}.links em.k{background:#2a3040;color:#bcd0ff}
+.free{padding:30px 0}
+@media(max-width:800px){.cat .head{grid-template-columns:1fr}}
+dialog{width:min(1100px,94vw);max-height:94vh;background:var(--panel);color:var(--ink);border:1px solid #3a3f4a;border-radius:12px;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+dialog canvas{width:100%;aspect-ratio:16/9;display:block;background:#000}
+dialog .in{padding:14px 18px 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start}
+dialog h3{font-size:22px}dialog p{margin:6px 0 0}
+dialog .ae{display:inline-block;margin-top:8px;font-size:14px;color:var(--mint);background:#10131a;border-radius:4px;padding:4px 10px}
+</style>
+<div id="cats-body"></div>
+<section class="free"><h2 style="font-size:26px">合わせて見たいリンク</h2>
+<p class="note" style="margin-bottom:14px">素材を使うときは必ず各サイトのライセンスを確認してください。</p>
+<ul class="links" id="moreLinks"></ul></section>
+</main>
+<dialog id="dlg"><canvas id="bigCv" width="1280" height="720" aria-hidden="true"></canvas><div class="in"><div><small id="dNo" style="color:var(--mute)"></small><h3 id="dName"></h3><p id="dJp"></p><span class="ae" id="dAe"></span></div><button id="dClose">閉じる</button></div></dialog>
+<script src="js/draw.js"></script>
+<script src="js/sims.js"></script>
+<script src="js/vj.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const url = u => u.startsWith('yt:') ? 'https://www.youtube.com/results?search_query=' + encodeURIComponent(u.slice(3)) : u;
+const cls = k => ({ '公式': '', '動画検索': 'y', '素材': 's' }[k] ?? 'k');
+const link = l => `<li><a href="${esc(url(l[2]))}" target="_blank" rel="noopener"><em class="${cls(l[0])}">${esc(l[0])}</em>${esc(l[1])}</a></li>`;
+$('cats').innerHTML = VJ.map(c => `<a href="#cat-${c.no}">${c.no} ${esc(c.title)}</a>`).join('');
+$('cats-body').innerHTML = VJ.map((c, ci) => `<section class="cat" id="cat-${c.no}">
+  <div class="no" style="color:${c.color}">${c.no}</div><h2>${esc(c.title)}</h2>
+  <div class="head"><div><div class="tags">${c.tech.map(x => `<span>${esc(x)}</span>`).join('')}</div><p style="margin:0">${esc(c.desc)}</p></div>
+  <div class="use"><b>照明での使いどころ</b>${esc(c.use)}</div></div>
+  <div class="grid">${c.items.map((it, ii) => `<button class="card" data-c="${ci}" data-i="${ii}"><canvas width="480" height="270"></canvas><div class="t"><b>${esc(it.name)}</b><span class="jp">${esc(it.jp)}</span></div></button>`).join('')}</div>
+  <ul class="links">${c.links.map(link).join('')}</ul></section>`).join('');
+$('moreLinks').innerHTML = [['素材', 'Beeple「GLASS VEIN」VJループ（CC・プロジェクト付き）', 'https://beeple.gumroad.com/l/GnDA'], ['公式', 'Resolume：Fixture Editor（照明器具の登録）', 'https://resolume.com/support/en/fixture-editor'], ['公式', 'Adobe：After Effects エフェクト一覧', 'https://helpx.adobe.com/jp/after-effects/desktop/apply-effects-and-animation-presets/effects-and-animation-presets/effect-list.html'], ['動画検索', 'YouTube「VJ loop After Effects tutorial」', 'yt:VJ loop After Effects tutorial'], ['動画検索', 'YouTube「Resolume pixel mapping LED」', 'yt:Resolume Arena pixel mapping LED DMX'], ['動画検索', 'YouTube「照明 プレビズ ステージ演出」', 'yt:ステージ照明 プレビズ 演出']].map(link).join('');
+
+/* 描画：画面に見えているカードだけ動かす */
+const items = [...document.querySelectorAll('.card')].map(b => ({ cv: b.querySelector('canvas'), it: VJ[+b.dataset.c].items[+b.dataset.i], vis: false }));
+const io = new IntersectionObserver(es => es.forEach(e => { const o = items.find(x => x.cv === e.target); if (o) o.vis = e.isIntersecting; }), { rootMargin: '100px' });
+items.forEach(o => io.observe(o.cv));
+const paint = (cv, fn, t) => { const g = cv.getContext('2d'); g.setTransform(cv.width / 960, 0, 0, cv.height / 540, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; try { fn(g, t); } catch (e) { console.error(e); } };
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let open = null, heroVis = true, last = 0;
+const heroIo = new IntersectionObserver(es => heroVis = es[0].isIntersecting); heroIo.observe($('heroCv'));
+items.forEach(o => paint(o.cv, o.it.draw, 2));
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - last < 33) return; last = now; const t = still ? 2 : now / 1000;
+  if (open) { paint($('bigCv'), open.draw, t); return; }
+  if (heroVis) paint($('heroCv'), VJ[5].items[0].draw, t);
+  if (!still) items.forEach(o => o.vis && paint(o.cv, o.it.draw, t));
+}
+requestAnimationFrame(frame);
+/* 拡大表示 */
+document.addEventListener('click', e => { const b = e.target.closest('.card'); if (!b) return; const c = VJ[+b.dataset.c]; open = c.items[+b.dataset.i];
+  $('dNo').textContent = c.no + '｜' + c.title; $('dName').textContent = open.name; $('dJp').textContent = open.jp; $('dAe').textContent = 'AE：' + open.ae;
+  paint($('bigCv'), open.draw, 2); try { $('dlg').showModal(); } catch (err) { $('dlg').setAttribute('open', ''); } });
+$('dClose').onclick = () => $('dlg').close();
+$('dlg').addEventListener('close', () => open = null);
+$('dlg').addEventListener('click', e => { if (e.target === $('dlg')) $('dlg').close(); });
+}
+</script>
+</body>
+</html>
