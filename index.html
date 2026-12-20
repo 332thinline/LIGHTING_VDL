@@ -1,46 +1,124 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lighting & Visual Design Lab</title><style>
-*{box-sizing:border-box}body{margin:0;background:#101216;color:#e9e9e9;font:15px/1.7 system-ui,sans-serif}header{padding:24px 4vw;border-bottom:1px solid #34383e;display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:clamp(18px,3vw,32px);line-height:1.2;margin:0}small,.muted{color:#a1a9b1}button,select,input{font:inherit}button,select{background:#24292f;color:#eee;border:1px solid #414951;border-radius:5px;padding:8px 12px;cursor:pointer}button:hover,button.active{border-color:#9ce5c6;color:#9ce5c6}main{display:grid;grid-template-columns:220px 1fr;max-width:1600px;margin:auto}nav{padding:20px;display:flex;flex-direction:column;gap:8px}nav button{text-align:left}article{padding:24px;min-width:0}h2{font-size:32px;line-height:1.2;margin:8px 0}h3{color:#a9e4cb} .lab{display:grid;grid-template-columns:minmax(0,2fr) minmax(220px,1fr);gap:18px}canvas{width:100%;background:#050609;border:1px solid #34383e;border-radius:8px;display:block}.panel,section{background:#191d22;border:1px solid #34383e;padding:18px;border-radius:8px;margin-bottom:16px}.control{display:block;margin:8px 0}.control span{float:right;color:#a9e4cb}input[type=range]{width:100%;accent-color:#a9e4cb}select{width:100%}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #414951;padding:8px;text-align:left}a{color:#a9e4cb}pre{white-space:pre-wrap;color:#bcebd7} .toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.lecture nav{display:none}.lecture main{grid-template-columns:1fr}.lecture article{max-width:1400px;margin:auto;width:100%}@media(max-width:850px){main,.lab{grid-template-columns:1fr}nav{flex-direction:row;overflow:auto;padding:10px}nav button{white-space:nowrap}article{padding:14px}} .atlas{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.atlas button{display:block;text-align:left;min-height:90px}.atlas b{display:block;color:#a9e4cb}.cue input{width:100%;background:#101216;color:white;border:1px solid #414951;padding:6px}.cue td{padding:5px}.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.keypad button{min-height:54px}.check label{display:block;margin:8px 0}.blackout canvas{visibility:hidden} @media(max-width:600px){.cue{display:block;overflow:auto}} .atlas img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;display:block;margin-bottom:8px}.atlas figure{margin:0;background:#24292f;padding:8px;border-radius:5px}.atlas figcaption{font-size:13px}.atlas button{padding:8px}</style></head><body><header><div><small>VOL.01 / VJ SOFTWARE / v0.3</small><h1>LIGHTING & VISUAL DESIGN LAB</h1><small>照明技師のための映像制作講座</small></div><div><button id="lecture">講義モード</button> <button id="full">全画面</button></div></header><main><nav id="nav"></nav><article><div id="content"></div><div id="workspace"><div class="lab"><div><canvas id="stage" width="960" height="540"></canvas><div class="toolbar"><button id="play">再生 / 停止</button><button id="reset">RESET</button><button id="save">設定保存</button><button id="load">設定復元</button></div><small>概念プレビュー：AEや実際の照明の物理計算とは異なります。</small></div><div class="panel" id="controls"></div></div><section><h3>AFTER EFFECTS / 設定の目安</h3><pre id="settings"></pre><button id="copy">設定をコピー</button><span id="status" role="status"></span></section></div><div id="lesson"></div><div class="toolbar"><button id="prev">← 前の章</button><button id="next">次の章 →</button></div></article></main><script>
-'use strict';const $=id=>document.getElementById(id),c=$('stage'),g=c.getContext('2d');const defaults={pattern:'stripe',floor:'ring',beam:'fan',count:12,width:4,spread:90,soft:8,light:75,surface:85,floorPower:65,color:'#a7e8ff',bpm:120,bars:4,phase:0,motion:'rotate',direction:-30};let s={...defaults},page=0,playing=true,start=performance.now(),phase=0;
-const chapters=[['INTRO','光と映像','共通舞台：白い球体と床面。固定カメラで形・光・色・時間を比較する。','球体の表面と空間を通る光束を区別しよう。'],['GEOMETRIC','幾何学模様','反復・対称・密度・余白。線幅とコピー数を変えて比較する。','シェイプレイヤーを作成 → コンテンツにリピーターを追加 → 位置を0,0にし、回転を360÷コピー数に設定。'],['BEAM','光束デザイン','Pencil（細い光）、Cone（円錐）、Wash（広い柔光）、Fan（扇）、Parallel（平行）、Cross（交差）、Focus（集中）、Sheet（面状）。','ペンツールで閉じた台形を描く → グラデーション塗り → 光源にアンカーポイント → グロー。複製して角度を調整。'],['MOTION','光の動き','回転、スイープ、パルス、チェイス。動きの速度と音楽の拍を関連づける。','回転の始点と終点を設定。1周なら0°から360°。往復はイージーイーズで速度を調整。'],['LASER','レーザー風映像','細い線、走査、周回。映像表現のみで実機レーザー制御は扱わない。','シェイプの線を細く設定 → パスのトリミングを追加 → 終了を0から100% → グロー。'],['GOBO','ゴボ・床面','格子、波紋、放射、投影模様。床面の遠近感を意識する。','正方形プリコンポに円や格子を作成 → 3Dレイヤーに変更 → X回転90° → カメラで確認。'],['SPHERE','球体と床面','球面の模様、床面、前後の光束を組み合わせて空間を演出する。','2:1のテクスチャをプリコンポーズ → CC Sphere → RadiusとRotationを調整。接地影は別レイヤーで作る。'],['BPM','BPMとループ','4/4拍子のループ秒数 = 240 × 小節数 ÷ BPM。','コンポを1920×1080、30fpsに設定。ループ終端の重複フレームを出力しない。'],['AE','AE制作手順','共通コンポを作り、球体・床・光束を独立したプリコンポで管理する。','黒背景 → 床面 → 奥の光束 → 球体と接地影 → 手前の光束。CC Sphereは疑似3Dなので遮蔽はマットで補う。'],['RESOLUME','発表会の操作','Compositionを1920×1080に設定し、素材をクリップとして登録。','Shortcuts > Edit Keyboardでクリップや列にキーを割り当てる。1〜8を幾何学、Q〜Iを光束などに設定。重複を確認。DXV変換にはAlleyを利用。'],['SHOW','最終課題','2〜3分の楽曲に合わせ、球体と床面の光のショーを実演する。','導入→展開→クライマックス→終幕。幾何学20、光束20、空間20、ループ15、色彩15、操作10点。']];
-const specs={pattern:['球体・図形',['stripe','grid','ring','wave','checker','radial','solid']],floor:['床面',['ring','grid','radial','checker','none']],beam:['光束種類',['pencil','cone','wash','fan','parallel','cross','focus','sheet','none']],count:['反復数',2,48,1],width:['線幅 / 光束幅',1,30,1],spread:['展開角度',0,160,1],soft:['ぼかし',0,30,1],light:['光束光量',0,100,1],surface:['球体光量',0,100,1],floorPower:['床面光量',0,100,1],color:['色'],bpm:['BPM',60,180,1],bars:['小節数',1,8,1],phase:['位相',0,100,1],motion:['動き',['rotate','sweep','pulse','chase','still']],direction:['光源方向',-90,90,1]};
-function controls(){let keys=page===1?['pattern','count','width','phase','color','motion','bpm','bars']:page===2?['beam','count','width','spread','soft','light','direction','color','motion','bpm','bars']:Object.keys(specs);$('controls').replaceChildren();for(let k of keys){let a=specs[k],l=document.createElement('label');l.className='control';l.textContent=a[0];let v=document.createElement('span');v.textContent=s[k];l.append(v);let e;if(Array.isArray(a[1])){e=document.createElement('select');for(let x of a[1]){let o=document.createElement('option');o.value=o.textContent=x;e.append(o)}}else{e=document.createElement('input');e.type=k==='color'?'color':'range';if(k!=='color'){e.min=a[1];e.max=a[2];e.step=a[3]}}e.value=s[k];e.addEventListener('input',()=>{s[k]=e.type==='range'?Number(e.value):e.value;v.textContent=s[k];update()});l.append(e);$('controls').append(l)}}
-function update(){$('settings').textContent=`Composition: 1920 × 1080 / 30fps\nRepeater Copies: ${s.count}\nRepeater Rotation (放射): ${(360/s.count).toFixed(2)}°\nFan angle step (扇): ${(s.spread/(s.count-1)).toFixed(2)}°\nStroke Width (例): ${s.width} px\nOpacity (光束): ${s.light}%\nBlur (例): ${s.soft} px\nColor: ${s.color}\nLoop: ${(240*s.bars/s.bpm).toFixed(3)} sec / ${Math.round(7200*s.bars/s.bpm)} frames (丸め値)\n※光束幅・ぼかしは概念値。AEで画面を見ながら調整。`}
-function show(i){page=Math.max(0,Math.min(chapters.length-1,i));let a=chapters[page];$('content').innerHTML=`<small>CHAPTER ${String(page+1).padStart(2,'0')} / ${a[0]}</small><h2>${a[1]}</h2><p>${a[2]}</p>`;$('lesson').innerHTML=`<section><h3>AE PRACTICE / 実習</h3><p>${a[3]}</p><p>課題：設定を3通り変え、最も効果的な演出を選び、その理由を説明する。</p></section><section><h3>REFERENCE / 参考資料</h3><a href="https://helpx.adobe.com/jp/after-effects/user-guide.html" target="_blank" rel="noopener">Adobe AE公式ガイド</a> ・ <a href="https://resolume.com/training" target="_blank" rel="noopener">Resolume Training</a></section>`;$('workspace').hidden=page>=9;[...$('nav').children].forEach((b,j)=>b.classList.toggle('active',j===page));controls();update()}
-chapters.forEach((a,i)=>{let b=document.createElement('button');b.textContent=`${String(i+1).padStart(2,'0')} ${a[0]}`;b.onclick=()=>show(i);$('nav').append(b)});$('prev').onclick=()=>show(page-1);$('next').onclick=()=>show(page+1);$('lecture').onclick=()=>{document.body.classList.toggle('lecture');$('lecture').textContent=document.body.classList.contains('lecture')?'通常表示':'講義モード'};$('play').onclick=()=>{playing=!playing;if(playing)start=performance.now()-phase*1000*240*s.bars/s.bpm};$('reset').onclick=()=>{s={...defaults};start=performance.now();controls();update()};$('save').onclick=()=>{try{localStorage.setItem('lighting-lab',JSON.stringify(s));$('status').textContent=' 保存しました'}catch(e){$('status').textContent=' 保存できません'}};$('load').onclick=()=>{try{let v=JSON.parse(localStorage.getItem('lighting-lab'));if(v){s={...defaults,...v};controls();update();$('status').textContent=' 復元しました'}}catch(e){$('status').textContent=' 復元できません'}};$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('settings').textContent);$('status').textContent=' コピーしました'}catch(e){$('status').textContent=' テキストを選択してコピーしてください'}};
-function line(x,y,X,Y){g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()}function draw(now){if(playing)phase=((now-start)/1000/(240*s.bars/s.bpm))%1;let t=(s.phase/100+(s.motion==='still'?0:phase))*Math.PI*2;g.fillStyle='#07090d';g.fillRect(0,0,960,540);g.strokeStyle=s.color;g.lineWidth=s.width;
-if(page===1){g.save();g.translate(480,270);g.rotate(t);for(let i=0;i<s.count;i++){g.save();g.rotate(i*2*Math.PI/s.count);g.beginPath();if(s.pattern==='ring')g.arc(0,-110,75,0,Math.PI*2);else if(s.pattern==='grid'||s.pattern==='checker')g.rect(-40,-200,80,80);else if(s.pattern==='wave'){for(let y=40;y<230;y++)g.lineTo(Math.sin(y/15)*20,-y)}else line(0,-40,0,-235);g.stroke();g.restore()}g.restore();requestAnimationFrame(draw);return}
-g.save();g.beginPath();g.moveTo(220,220);g.lineTo(740,220);g.lineTo(960,540);g.lineTo(0,540);g.closePath();g.clip();g.fillStyle='#22262d';g.fillRect(0,220,960,320);g.translate(480,390);g.scale(1,.35);g.globalAlpha=s.floorPower/100;g.strokeStyle=s.color;g.lineWidth=s.width;g.rotate(t);for(let i=0;i<s.count;i++){let r=40+i*55;if(s.floor==='ring'){g.beginPath();g.arc(0,0,r,0,Math.PI*2);g.stroke()}else if(s.floor==='radial'){let a=i*2*Math.PI/s.count;line(0,0,Math.cos(a)*1200,Math.sin(a)*1200)}else if(s.floor==='grid'||s.floor==='checker'){let p=(i-s.count/2)*65;line(p,-1200,p,1200);line(-1200,p,1200,p);if(s.floor==='checker'&&i%2===0){g.fillStyle=s.color;g.fillRect(p,p,65,65)}}}g.restore();
-function beams(front){if(s.beam==='none')return;let n=['pencil','cone','wash','sheet'].includes(s.beam)?1:Math.min(s.count,20);g.save();g.globalCompositeOperation='screen';for(let i=0;i<n;i++){if((i%3===0)!==front&&n>1)continue;if(n===1&&front)continue;let f=n===1?0:i/(n-1)-.5,angle=(s.direction+30)*Math.PI/180+(s.motion==='sweep'?Math.sin(t)*.45:0),x=480,y=35,ex=480+Math.tan(angle+f*s.spread*Math.PI/180*.65)*390,ey=465;if(s.beam==='parallel'){x=480+f*750;ex=x+Math.sin(angle)*300}if(s.beam==='focus'){x=480+f*850;ex=480}if(s.beam==='cross'){x=480+f*850;ex=480-f*850}let w=s.width*(s.beam==='wash'?10:s.beam==='cone'?5:s.beam==='sheet'?18:s.beam==='pencil'?.5:1.8);let a=s.light/100*(s.motion==='pulse'?.55+.45*Math.sin(t):s.motion==='chase'?.2+.8*Math.max(0,Math.cos(t-i*2*Math.PI/n)):1);g.globalAlpha=a*.65;let grad=g.createLinearGradient(x,y,ex,ey);grad.addColorStop(0,s.color);grad.addColorStop(1,s.color+'08');g.fillStyle=grad;g.shadowColor=s.color;g.shadowBlur=s.soft;g.beginPath();g.moveTo(x-2,y);g.lineTo(x+2,y);g.lineTo(ex+w,ey);g.lineTo(ex-w,ey);g.closePath();g.fill()}g.restore()}
-beams(false);g.save();g.translate(480,390);g.scale(1,.22);let sh=g.createRadialGradient(0,0,10,0,0,190);sh.addColorStop(0,'#000b');sh.addColorStop(1,'#0000');g.fillStyle=sh;g.fillRect(-190,-190,380,380);g.restore();let r=145,im=g.createImageData(290,290),rgb=s.color.slice(1).match(/../g).map(x=>parseInt(x,16));for(let y=0;y<290;y++)for(let x=0;x<290;x++){let u=(x-r)/r,v=(y-r)/r,d=u*u+v*v;if(d>1)continue;let z=Math.sqrt(1-d),lon=Math.atan2(u,z),lat=Math.asin(v),a=lon*s.count/2+t,b=lat*s.count/2+t,l=.15+.85*Math.max(0,z*.7-v*.5+u*Math.sin(s.direction*Math.PI/180)*.6),m=1;if(s.pattern==='stripe')m=Math.sin(a)>0?1:0;if(s.pattern==='ring')m=Math.sin(b)>0?1:0;if(s.pattern==='grid')m=Math.abs(Math.sin(a))<s.width/30||Math.abs(Math.sin(b))<s.width/30?1:0;if(s.pattern==='wave')m=Math.sin(b+Math.sin(a)*2)>0?1:0;if(s.pattern==='checker')m=Math.sin(a)*Math.sin(b)>0?1:0;if(s.pattern==='radial')m=Math.sin(Math.atan2(v,u)*s.count+t)>0?1:0;let k=(y*290+x)*4;for(let j=0;j<3;j++)im.data[k+j]=Math.min(255,24*l+rgb[j]*m*l*s.surface/100);im.data[k+3]=255}let tmp=document.createElement('canvas');tmp.width=tmp.height=290;tmp.getContext('2d').putImageData(im,0,0);g.drawImage(tmp,335,100);beams(true);g.fillStyle='#a0a9b2';g.font='14px monospace';g.fillText('SPHERE STAGE / CONCEPT PREVIEW',20,28);requestAnimationFrame(draw)}show(0);requestAnimationFrame(draw);
-
-const originalShow=show;
-const details=[
-['共通舞台を作る','1920×1080 / 30fps / 8秒。黒平面を背景に、床の四隅を (440,440),(1480,440),(1920,1080),(0,1080) にしたマスクを作る。球体は2:1の白いプリコンポに CC Sphere を適用し Radius 290、中心 (960,490) を目安に配置。接地点は y=780。影は楕円 500×90、黒、ぼかし40。','球体の輪郭と床の接点を全素材で固定する。'],
-['反復・対称・密度','シェイプを作成。塗りなし、線幅 4px。コンテンツ > 追加 > リピーター。コピー12、トランスフォーム: リピーター > 位置 0,0、回転30°。元図形を中心から200px離す。全体の回転を0秒0°、8秒360°に設定しリニア補間。','密度が高すぎると投影時に潰れる。太い線と余白を比較。球面用には2048×1024のプリコンポを作り、CC Sphereで確認。'],
-['光束の構造','1920×1080のシェイプで光源 (960,70)、終端 (900,930),(1020,930) の三角形を作る。グラデーション塗りの不透明度を光源側100%、終端0%に設定。グロー（しきい値60%、半径40、強度0.8）を追加。アンカーポイントを光源に移動し複製・回転。','芯と周辺の柔らかい光を別レイヤーにする。扇の角度間隔は全展開角÷(本数−1)。光束の後ろ側は球体のアルファ反転マットで遮蔽する。'],
-['動きの設計','8秒のループ。スイープは0秒−30°、4秒30°、8秒−30°。パルスは0秒20%、4秒100%、8秒20%。往復はイージーイーズ。チェイスは各レイヤーの不透明度に時間差を与える。','急激な点滅は避ける。曲の強弱に応じて動きの振幅を変える。'],
-['レーザー風ライン','シェイプの線幅2〜5px、塗りなし。パスのトリミング > 終了を0秒0%、2秒100%。グロー半径20、強度0.7を出発点にする。周回リングは楕円を複製して傾ける。','実機レーザー制御ではない。細線の視認性と球体の前後関係を確認。'],
-['床面・ゴボ','2048×2048のプリコンポに同心円を作る。リピーターの位置0、スケール115%、コピー12。床面の四隅にコーナーピンで合わせる。フラクタルノイズはコントラスト180、明るさ−20から調整。','床面の奥ほど模様が小さくなるように遠近を付ける。球体に重なる部分はマットで除外。'],
-['球面マッピング','2048×1024のテクスチャを作成。縦縞・横縞・格子をそれぞれ別コンポにする。CC Sphere > Radius 290、Rotation Y を0秒0°、8秒360°。Light IntensityとShadingを調整する。','CC Sphereは実3Dではない。床と影は別管理。球面の極付近の歪みと継ぎ目を確認。'],
-['ループの設計','120BPMの4小節は8秒、30fpsで240フレーム。0秒と8秒を同じ状態にし、出力範囲は0〜239フレーム。整数フレームにならないBPMは近似誤差を確認する。','素材の先頭と末尾を連続再生して確認。'],
-['素材を書き出す','MASTERを複製して球体・床・奥光束・手前光束を分離。透過が必要な素材はQuickTime ProRes 4444、RGB+アルファ、ストレートを選択。AlleyでDXV3へ変換しアルファ保持を確認。','背景は一枚だけ。黒背景の発光素材は加算系合成、遮蔽が必要な素材はアルファ合成。'],
-['Resolumeで発表準備','Composition 1920×1080。下からBASE、FLOOR、BEAM BACK、SPHERE、BEAM FRONT。クリップを登録し、Shortcuts > Edit Keyboardでキーを割り当てる。列切替、停止、出力を確認。','キーボード割当は教材独自。マウスで不透明度を調整。外部出力は実機で事前確認。'],
-['最終発表','2〜3分の曲を選び、導入・展開・ピーク・終幕のキューを設計する。球体模様3種、床2種、光束3種以上を制作。','発表では完成動画を流すだけでなく、自分でキューを切り替える。']];
-const atlasG=[['stripe','STRIPE','方向・線幅・余白'],['grid','GRID','整列・密度'],['ring','RING','中心・周期'],['wave','WAVE','振幅・位相'],['checker','CHECKER','明暗・分割'],['radial','RADIAL','回転対称'],['solid','SOLID','色と陰影']];
-const atlasB=[['pencil','PENCIL','細く硬い芯',3,3,10],['cone','CONE','円錐状の広がり',1,12,30],['wash','WASH','広く柔らかい光',1,25,60],['fan','FAN','共通起点から展開',7,5,90],['parallel','PARALLEL','等間隔の反復',8,4,0],['cross','CROSS','交差・緊張感',6,5,70],['focus','FOCUS','一点へ視線誘導',7,5,80],['sheet','SHEET','面状の光',1,15,45]];
-const presets=[{pattern:'solid',floor:'none',beam:'cone',color:'#ffffff',count:4,light:65},{pattern:'stripe',floor:'ring',beam:'fan',color:'#72ddff',count:7},{pattern:'grid',floor:'grid',beam:'parallel',color:'#ffffff',count:8},{pattern:'wave',floor:'radial',beam:'cross',color:'#ff546d',count:10},{pattern:'ring',floor:'ring',beam:'focus',color:'#68ff95',count:8},{pattern:'checker',floor:'checker',beam:'sheet',color:'#b47bff',count:12},{pattern:'radial',floor:'radial',beam:'pencil',color:'#ffbc45',count:12},{pattern:'solid',floor:'none',beam:'none',surface:10,color:'#ffffff'}];
-let cueRows=[['0:00','導入','1','静かな光'],['0:30','展開','2','反復を増やす'],['1:00','上昇','3','光束追加'],['1:30','ピーク','4','色と動き'],['2:00','終幕','8','減光']];
-function download(name,body,type='text/plain'){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-function applyPreset(i){s={...defaults,...presets[i]};start=performance.now();controls();update();$('status').textContent=' CUE '+(i+1)}
-function enhance(){let d=details[page];let sec=document.createElement('section');sec.innerHTML=`<h3>制作手順 / ${d[0]}</h3><p>${d[1]}</p><h3>DESIGN POINT</h3><p>${d[2]}</p><small>数値は制作開始時の目安。AE実機で調整する。</small>`;$('lesson').prepend(sec);
-if(page===1||page===2){let a=document.createElement('section');a.innerHTML='<h3>DESIGN ATLAS / プリセットを比較</h3><div class="atlas"></div>';for(let x of (page===1?atlasG:atlasB)){let b=document.createElement('button');b.innerHTML=`<img src="assets/${page===1?"g":"b"}-${x[0]}.webp" alt="${x[1]} 参考図版" loading="lazy"><b>${x[1]}</b>${x[2]}`;b.onclick=()=>{if(page===1)s.pattern=x[0];else {s.beam=x[0];s.count=Math.max(2,x[3]);s.width=x[4];s.spread=x[5];s.soft=x[0]==='wash'?25:5}controls();update()};a.lastChild.append(b)}$('lesson').prepend(a)}
-if([0,3,4,5,6,7,8].includes(page)){let sets={0:[['show-1','基本舞台'],['show-2','光束と床面'],['show-3','幾何学']],3:[['b-fan','開閉'],['b-cross','交差'],['b-parallel','チェイスの配置']],4:[['l-scan','走査'],['l-orbit','周回'],['l-cage','立体格子'],['l-tunnel','トンネル']],5:[['f-ring','波紋'],['f-grid','格子'],['f-radial','放射'],['f-checker','格子配置']],6:atlasG.map(x=>['s-'+x[0],x[1]]),7:[['show-2','ループ素材例'],['show-4','色と動き']],8:[['show-1','基本舞台'],['show-5','合成例']]};let a=document.createElement('section');a.innerHTML='<h3>VISUAL REFERENCE / 完成イメージ</h3><p>オリジナル概念図版。AE実機のレンダリングではありません。</p><div class="atlas"></div>';for(let [id,label] of sets[page]){let b=document.createElement(page===5||page===6?'button':'figure');b.innerHTML=`<img src="assets/${id}.webp" alt="${label}" loading="lazy"><b>${label}</b>`;if(page===5||page===6)b.onclick=()=>{s[page===5?'floor':'pattern']=id.slice(2);controls();update()};a.lastChild.append(b)}$('lesson').prepend(a)}
-if(page===1){let b=document.createElement('button');b.textContent='AE用 放射シェイプ JSXを保存';b.onclick=()=>download('radial_study.jsx',jsx());sec.append(b)}
-if(page===9||page===10){$('workspace').hidden=false;let a=document.createElement('section');a.innerHTML='<h3>SHOW PRACTICE / キーボード練習</h3><p>1〜8で演出を切替、0で暗転。実際のResolumeではなく練習用プレビュー。</p><div class="keypad"></div>';presets.forEach((_,i)=>{let b=document.createElement('button');b.innerHTML=`<img style="width:100%;display:block;border-radius:4px" src="assets/show-${i+1}.webp" alt="演出 ${i+1}">${i+1} / ${['INTRO','FAN','GRID','CROSS','FOCUS','SHEET','RADIAL','OUTRO'][i]}`;b.onclick=()=>{document.body.classList.remove('blackout');applyPreset(i)};a.lastChild.append(b)});let b=document.createElement('button');b.textContent='0 / BLACKOUT';b.onclick=()=>document.body.classList.toggle('blackout');a.lastChild.append(b);$('lesson').prepend(a)}
-if(page===10){let a=document.createElement('section');a.innerHTML='<h3>CUE SHEET / 発表用キューシート</h3><table class="cue"><thead><tr><th>時間</th><th>展開</th><th>キー</th><th>演出意図</th></tr></thead><tbody></tbody></table>';let tb=a.querySelector('tbody');cueRows.forEach((r,i)=>{let tr=document.createElement('tr');r.forEach((v,j)=>{let td=document.createElement('td'),e=document.createElement('input');e.value=v;e.setAttribute('aria-label',['時間','展開','キー','演出意図'][j]);e.oninput=()=>cueRows[i][j]=e.value;td.append(e);tr.append(td)});tb.append(tr)});let b=document.createElement('button');b.textContent='CSV保存';b.onclick=()=>download('cue-sheet.csv','\ufeff'+[['時間','展開','キー','演出意図'],...cueRows].map(r=>r.map(v=>'"'+v.replace(/"/g,'""')+'"').join(',')).join('\r\n'),'text/csv');a.append(b);$('lesson').append(a);let k=document.createElement('section');k.className='check';k.innerHTML='<h3>発表前チェック</h3>'+['球体と床の位置が共通','ループの継ぎ目を確認','透過と合成順を確認','キー割当を確認','外部出力と音量を確認','暗転と復帰を練習'].map(t=>'<label><input type="checkbox"> '+t+'</label>').join('');$('lesson').append(k)}
-}
-function jsx(){return `(function(){app.beginUndoGroup("Radial Study");try{var p=app.project||app.newProject();var c=p.items.addComp("RADIAL_STUDY",1920,1080,1,${Math.round(7200*s.bars/s.bpm)/30},30);var l=c.layers.addShape();var root=l.property("ADBE Root Vectors Group");var group=root.addProperty("ADBE Vector Group");var v=group.property("ADBE Vectors Group");var path=v.addProperty("ADBE Vector Shape - Group");var sh=new Shape();sh.vertices=[[0,-80],[0,-450]];sh.closed=false;path.property("ADBE Vector Shape").setValue(sh);var st=v.addProperty("ADBE Vector Graphic - Stroke");st.property("ADBE Vector Stroke Color").setValue([1,1,1]);st.property("ADBE Vector Stroke Width").setValue(${s.width});var r=root.addProperty("ADBE Vector Filter - Repeater");r.property("ADBE Vector Repeater Copies").setValue(${s.count});var t=r.property("ADBE Vector Repeater Transform");t.property("ADBE Vector Repeater Position").setValue([0,0]);t.property("ADBE Vector Repeater Rotation").setValue(${360/s.count});c.openInViewer();}finally{app.endUndoGroup();}})();`}
-show=function(i){document.body.classList.remove('blackout');originalShow(i);enhance()};
-$('full').onclick=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})};
-document.addEventListener('keydown',e=>{if(['INPUT','SELECT','TEXTAREA','BUTTON'].includes(e.target.tagName)||e.ctrlKey||e.metaKey)return;if(page>=9&&/^[0-8]$/.test(e.key)){e.preventDefault();if(e.key==='0')document.body.classList.toggle('blackout');else{document.body.classList.remove('blackout');applyPreset(Number(e.key)-1)}}else if(e.key==='ArrowRight')show(page+1);else if(e.key==='ArrowLeft')show(page-1)});show(0);
-</script></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lighting & Visual Design Lab</title>
+<meta name="claude:search" content="照明技師のための映像制作講座のWeb教材。BEAM・GOBO・LASER・球体・床面・BPMなど12章で、照明の知識とAfter Effectsでの作り方を図解・シミュレーター・工程図・設定値・実習課題で学ぶ。ダーク地にミント色の教材サイトで、各章に完成見本と種類の図鑑がある。">
+<style>
+:root{color-scheme:dark;--bg:#101216;--panel:#191d22;--line:#34383e;--ink:#e9e9e9;--mute:#a1a9b1;--mint:#a9e4cb;--or:#ffb35c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,"Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;overflow-x:clip}
+button,select,input{font:inherit;color:inherit}
+button,select{background:#24292f;border:1px solid #414951;border-radius:6px;padding:8px 12px;cursor:pointer;min-height:40px}
+button:hover,button.on{border-color:var(--mint);color:var(--mint)}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+h1,h2,h3{line-height:1.2;margin:0}
+a{color:var(--mint)}
+small,.mute{color:var(--mute)}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:18px 4vw;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(20px,3vw,32px)}
+header .tools{display:flex;gap:8px}
+main{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1600px;margin:auto}
+nav#nav{padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;align-self:start;max-height:100vh;overflow:auto}
+nav#nav button{text-align:left;display:flex;gap:10px;align-items:baseline}
+nav#nav b{color:var(--mute);font-weight:500;font-size:13px;width:22px;flex:none}
+nav#nav em{font-style:normal;line-height:1.3}nav#nav span{display:block;font-size:13px;color:var(--mute)}
+nav#nav button.on span,nav#nav button.on b{color:var(--mint)}
+article{padding:22px 3vw 60px}
+.lecture nav#nav{display:none}.lecture main{grid-template-columns:1fr}
+@media(max-width:900px){main{grid-template-columns:1fr}nav#nav{flex-direction:row;overflow-x:auto;position:static;max-height:none;padding:10px}nav#nav button{white-space:nowrap;flex:none}nav#nav span{display:none}}
+</style>
+<header>
+  <div><small>VOL.01 / VJ SOFTWARE / v0.5</small><h1>LIGHTING &amp; VISUAL DESIGN LAB</h1><small>照明技師のための映像制作講座 — 照明の光をAfter Effectsで描く</small></div>
+  <div class="tools"><button id="lecture">講義モード</button><button id="full">全画面</button></div>
+</header>
+<main>
+<nav id="nav" aria-label="章"></nav>
+<article id="ch">
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:28px;align-items:center;padding:8px 0 22px}
+.hero .code{color:var(--mint);font-size:14px;letter-spacing:.04em}
+.hero h2{font-size:clamp(30px,4.4vw,50px);margin:6px 0 14px}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);line-height:1.8;margin:0 0 16px}
+.goal{border-left:4px solid var(--or);background:#1d1a15;padding:12px 16px;border-radius:0 8px 8px 0}
+.goal small{color:var(--or);display:block}.goal b{font-size:19px}
+figure{margin:0}
+.shot{width:100%;aspect-ratio:16/9;display:block;border-radius:8px;background:#050609;border:1px solid var(--line)}
+.hero figcaption{font-size:13px;color:var(--mute);margin-top:6px}
+.tabs{display:flex;gap:6px;padding:10px 0;border-block:1px solid var(--line);margin-bottom:8px;background:var(--bg);z-index:5}
+.tabs button{flex:none;font-size:14px;padding:6px 12px;min-height:38px}
+@media(min-width:900px){.tabs{position:sticky;top:0}}
+section{padding:26px 0;border-bottom:1px solid var(--line);scroll-margin-top:64px}
+section>h3{font-size:24px;margin-bottom:6px}
+section>.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+</style>
+<div id="chBody"></div>
+<div class="pager"><button id="prev">← 前の章</button><button id="next">次の章 →</button></div>
+</article>
+</main>
+<style>
+.know{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.dg{width:100%;height:auto;background:#0b0d11;border:1px solid var(--line);border-radius:8px}
+.dg text{fill:#e9e9e9;font-size:15px;font-family:inherit}.dg .s{font-size:13px}.dg .m{fill:var(--mint)}.dg .a{fill:#ffcf96}.dg .b{font-weight:700}.dg .n{fill:#111;font-size:13px;font-weight:700}
+dl.terms{margin:0}dl.terms dt{color:var(--mint);font-weight:700;margin-top:10px}dl.terms dd{margin:2px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.box h4{margin:0 0 6px;font-size:15px;color:var(--mint)}.box p{margin:0}
+.atlas{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.atlas button{display:block;text-align:left;padding:8px;background:#1b1f25}
+.atlas canvas{width:100%;aspect-ratio:16/9;display:block;border-radius:4px;margin-bottom:8px}
+.atlas b{display:block;color:var(--mint);font-size:15px}.atlas .d{display:block;font-size:14px}.atlas .e{display:block;font-size:13px;color:#ffcf96}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{border-bottom:1px solid #2c3137;padding:9px 10px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:500;font-size:13px}
+td:first-child{color:var(--mint);font-weight:600}
+.lab{display:grid;grid-template-columns:minmax(0,2fr) minmax(250px,1fr);gap:18px}
+#stage{width:100%;aspect-ratio:16/9;display:block;background:#050609;border:1px solid var(--line);border-radius:8px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;max-height:620px;overflow:auto}
+.ctl{display:block;margin:0 0 12px;font-size:14px}
+.ctl .v{float:right;color:var(--mint)}
+.ctl select,.ctl input[type=range]{width:100%;margin-top:4px}
+input[type=range]{accent-color:var(--mint);height:28px}
+.ctl input[type=color]{width:100%;height:36px;border:1px solid #414951;background:#24292f;border-radius:6px;padding:2px}
+.tog{display:flex;align-items:center;gap:10px;font-size:14px;margin:0 0 12px;cursor:pointer}
+.tog input{width:20px;height:20px;accent-color:var(--mint)}
+.keypad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keypad button{min-height:56px;font-size:14px;text-align:left;line-height:1.3}.keypad button b{display:block;font-size:18px;color:var(--mint)}
+.blackout #stage{filter:brightness(0)}
+.steps{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;counter-reset:st}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px 14px}
+.step canvas{width:100%;aspect-ratio:16/9;display:block;border-radius:4px;margin-bottom:10px}
+.step .no{color:var(--or);font-size:13px;font-weight:700}
+.step h4{margin:2px 0 6px;font-size:17px}
+.step .ae{display:block;font-size:13px;color:var(--mint);background:#12161b;border-radius:4px;padding:4px 8px;margin-bottom:6px}
+.step p{margin:0;font-size:14px}
+pre{background:#0b0d11;border:1px solid var(--line);border-radius:8px;padding:14px;color:#bcebd7;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;white-space:pre}
+.cp{float:right;font-size:13px;min-height:32px;padding:4px 10px}
+.prac{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.prac ol{padding-left:22px;margin:6px 0 14px}
+.check label{display:flex;gap:10px;align-items:flex-start;margin:6px 0;cursor:pointer}
+.check input{width:20px;height:20px;margin-top:4px;accent-color:var(--mint);flex:none}
+.cue input{width:100%;background:#0b0d11;border:1px solid #414951;border-radius:4px;padding:6px;font-size:16px}
+.cue td{padding:4px}
+.pager{display:flex;justify-content:space-between;margin-top:24px}
+#status{color:var(--mint);font-size:14px;margin-left:6px}
+@media(max-width:900px){.know,.lab,.prac,.two{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #2c3137}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mute);font-weight:400}.stack td:empty{display:none}.keypad{grid-template-columns:repeat(2,1fr)}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script src="js/draw.js"></script>
+<script src="js/sims.js"></script>
+<script src="js/diagrams.js"></script>
+<script src="js/chapters.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

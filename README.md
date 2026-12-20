@@ -1,14 +1,20 @@
-# LIGHTING & VISUAL DESIGN LAB v0.3
+# LIGHTING & VISUAL DESIGN LAB v0.5
 
-## 起動・公開
-ZIPを解凍し index.html を Chrome / Edge で開く。外部ライブラリ不要。
-GitHubで public リポジトリ lighting-visual-design-lab を作成し、index.html と README.md をルートへ Upload files → Commit changes。Settings → Pages → Deploy from a branch → main / (root) → Save。公開URLは https://ユーザー名.github.io/lighting-visual-design-lab/ 。公開教材に個人情報や配布権のない素材を入れない。
-公式手順 https://docs.github.com/ja/pages/quickstart
+照明技師のための映像制作講座。照明の知識（BEAM・GOBO・LASERなど）を学び、After Effects で再現する方法を、図解・シミュレーター・工程図・設定値・実習課題のセットで学ぶ教材です。
 
-## 授業
-01〜08 デザインと実習、09 AE書き出し、10 Resolume、11 発表。発表ページでは1〜8で演出、0で暗転。入力欄にフォーカスしているときはキー操作しない。キューシートをCSV保存できる。
-放射シェイプJSXはAEのファイル→スクリプト→スクリプトファイルを実行から試す。AE実機未検証。放射線のみ生成し、球体や全設定を生成するものではない。
-Canvas疑似3Dであり、物理照明・実機レーザー・Resolumeそのものではない。AEP、DXV、楽曲は同梱していない。実際の制作・発表にはAEとResolumeが必要。設定値は開始目安。
+## v0.5 の変更点
+- 全12章を「知識 → 種類（図鑑）→ 仕組み → シミュレーター → AE手順 → 設定値 → 動き → 実習」の順に統一
+- 各章に「〜とは？」の解説図と「この章で作るもの（完成見本）」を追加
+- シミュレーターを章ごとに独立（BEAMは光束だけ、GOBOは原版と床面、SPHEREは球体と2:1テクスチャ など）
+- AE手順を6工程の途中図つきで掲載。設定値表はシミュレーターの値に連動
+- 参考画像は教材内でプログラム描画（assets フォルダは不要）。パーティクル・MIDI・外部画像は不使用
 
+## GitHub Pages の更新
+ZIPを解凍し、`index.html`・`README.md`・`js` フォルダをリポジトリのルートへアップロード（上書き）→ Commit changes。
+公開URLは変わりません。更新後は Ctrl＋F5 で再読み込みしてください。
+旧版の `assets` フォルダは使いませんが、残しておいても動作に影響はありません。
 
-参考図版: assets/ 内の WebP 画像を必ず index.html と一緒にアップロードしてください。図版は教材用の疑似照明イラストであり、AEの実レンダリングではありません。
+## 注意
+- Canvasによる概念プレビューで、物理的な照明計算・実機レーザー・Resolumeそのものではありません。
+- 設定値は制作開始の目安です。AE実機での数値検証は未実施です。
+- JSX（02章）はAE実機未検証です。
